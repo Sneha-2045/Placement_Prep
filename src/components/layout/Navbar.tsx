@@ -74,7 +74,7 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
             })}
           </div>
 
-          {/* Right side */}
+          {/* Right side - Always show login/signup OR user info */}
           <div className="hidden md:flex items-center space-x-4">
             {isAuthenticated ? (
               <>
