@@ -53,28 +53,26 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
-          {isAuthenticated && (
-            <div className="hidden md:flex items-center space-x-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    to={item.href}
-                    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200 ${
-                      isActive(item.href)
-                        ? 'bg-primary text-primary-foreground shadow-md'
-                        : 'hover:bg-muted hover:text-foreground'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="text-sm font-medium">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          {/* Desktop Navigation - Always visible */}
+          <div className="hidden md:flex items-center space-x-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-all duration-200 ${
+                    isActive(item.href)
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="text-sm font-medium">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
 
           {/* Right side */}
           <div className="hidden md:flex items-center space-x-4">
@@ -124,46 +122,47 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
         {/* Mobile menu */}
         {isMobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
-            {isAuthenticated ? (
-              <>
-                <div className="space-y-2 mb-4">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Link
-                        key={item.href}
-                        to={item.href}
-                        className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                          isActive(item.href)
-                            ? 'bg-primary text-primary-foreground shadow-md'
-                            : 'hover:bg-muted hover:text-foreground'
-                        }`}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
-                        <Icon className="h-5 w-5" />
-                        <span className="font-medium">{item.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-                <div className="pt-4 border-t border-border">
-                  <div className="px-4 py-2">
-                    <span className="text-sm text-muted-foreground">
-                      Welcome, {user?.firstName || 'User'}!
-                    </span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    onClick={handleLogout}
-                    className="w-full justify-start px-4 py-3"
+            {/* Navigation Items - Always visible */}
+            <div className="space-y-2 mb-4">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+                      isActive(item.href)
+                        ? 'bg-primary text-primary-foreground shadow-md'
+                        : 'hover:bg-muted hover:text-foreground'
+                    }`}
+                    onClick={() => setIsMobileMenuOpen(false)}
                   >
-                    <LogOut className="h-5 w-5 mr-3" />
-                    Logout
-                  </Button>
+                    <Icon className="h-5 w-5" />
+                    <span className="font-medium">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+            
+            {/* Auth Section */}
+            {isAuthenticated ? (
+              <div className="pt-4 border-t border-border">
+                <div className="px-4 py-2">
+                  <span className="text-sm text-muted-foreground">
+                    Welcome, {user?.firstName || 'User'}!
+                  </span>
                 </div>
-              </>
+                <Button
+                  variant="ghost"
+                  onClick={handleLogout}
+                  className="w-full justify-start px-4 py-3"
+                >
+                  <LogOut className="h-5 w-5 mr-3" />
+                  Logout
+                </Button>
+              </div>
             ) : (
-              <div className="space-y-2">
+              <div className="pt-4 border-t border-border space-y-2">
                 <Button variant="ghost" asChild className="w-full justify-start">
                   <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>
                     Login
