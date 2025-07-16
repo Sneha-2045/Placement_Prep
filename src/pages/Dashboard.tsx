@@ -1,0 +1,248 @@
+import { Layout } from '@/components/layout/Layout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { 
+  Code, 
+  Trophy, 
+  Target, 
+  TrendingUp, 
+  Clock, 
+  CheckCircle,
+  AlertCircle,
+  Users,
+  ArrowRight
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+const mockUser = {
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john.doe@example.com',
+  rank: 142,
+  points: 1250,
+  problemsSolved: 45,
+  streak: 7,
+  accuracy: 85,
+};
+
+const recentSubmissions = [
+  { id: 1, problem: 'Two Sum', difficulty: 'Easy', status: 'Accepted', time: '2 hours ago' },
+  { id: 2, problem: 'Binary Tree Inorder', difficulty: 'Medium', status: 'Wrong Answer', time: '1 day ago' },
+  { id: 3, problem: 'Merge Sort', difficulty: 'Medium', status: 'Accepted', time: '2 days ago' },
+];
+
+const recommendedProblems = [
+  { id: 1, title: 'Valid Parentheses', difficulty: 'Easy', tags: ['Stack', 'String'] },
+  { id: 2, title: 'Longest Substring', difficulty: 'Medium', tags: ['Hash Table', 'Sliding Window'] },
+  { id: 3, title: 'Maximum Subarray', difficulty: 'Easy', tags: ['Array', 'Dynamic Programming'] },
+];
+
+export function Dashboard() {
+  return (
+    <Layout isAuthenticated user={mockUser}>
+      <div className="max-w-7xl mx-auto p-6 space-y-6">
+        {/* Welcome Section */}
+        <div className="bg-gradient-primary rounded-2xl p-8 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold mb-2">
+                Welcome back, {mockUser.firstName}! 🚀
+              </h1>
+              <p className="text-primary-foreground/80 text-lg">
+                Ready to crush some code today?
+              </p>
+            </div>
+            <div className="hidden md:block">
+              <Code className="h-16 w-16 opacity-20" />
+            </div>
+          </div>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="hover-glow-primary">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Problems Solved</CardTitle>
+              <CheckCircle className="h-4 w-4 text-success" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-success">{mockUser.problemsSolved}</div>
+              <p className="text-xs text-muted-foreground">
+                +3 from last week
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-glow-primary">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Current Rank</CardTitle>
+              <Trophy className="h-4 w-4 text-warning" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-warning">#{mockUser.rank}</div>
+              <p className="text-xs text-muted-foreground">
+                +15 from last week
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-glow-primary">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Points</CardTitle>
+              <Target className="h-4 w-4 text-primary" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-primary">{mockUser.points}</div>
+              <p className="text-xs text-muted-foreground">
+                +120 from last week
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover-glow-primary">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Current Streak</CardTitle>
+              <TrendingUp className="h-4 w-4 text-accent" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-accent">{mockUser.streak} days</div>
+              <p className="text-xs text-muted-foreground">
+                Keep it up! 🔥
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Recent Submissions */}
+          <Card className="hover-glow-primary">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  Recent Submissions
+                </CardTitle>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/profile">
+                    View All
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recentSubmissions.map((submission) => (
+                  <div key={submission.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                    <div>
+                      <p className="font-medium">{submission.problem}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className={`text-xs px-2 py-1 rounded-full ${
+                          submission.difficulty === 'Easy' ? 'bg-success/20 text-success' :
+                          submission.difficulty === 'Medium' ? 'bg-warning/20 text-warning' :
+                          'bg-destructive/20 text-destructive'
+                        }`}>
+                          {submission.difficulty}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{submission.time}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {submission.status === 'Accepted' ? (
+                        <CheckCircle className="h-4 w-4 text-success" />
+                      ) : (
+                        <AlertCircle className="h-4 w-4 text-destructive" />
+                      )}
+                      <span className={`text-sm font-medium ${
+                        submission.status === 'Accepted' ? 'text-success' : 'text-destructive'
+                      }`}>
+                        {submission.status}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Recommended Problems */}
+          <Card className="hover-glow-primary">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Target className="h-5 w-5" />
+                  Recommended Problems
+                </CardTitle>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/problems">
+                    Browse All
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {recommendedProblems.map((problem) => (
+                  <div key={problem.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted/70 transition-colors cursor-pointer">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="font-medium">{problem.title}</p>
+                      <span className={`text-xs px-2 py-1 rounded-full ${
+                        problem.difficulty === 'Easy' ? 'bg-success/20 text-success' :
+                        problem.difficulty === 'Medium' ? 'bg-warning/20 text-warning' :
+                        'bg-destructive/20 text-destructive'
+                      }`}>
+                        {problem.difficulty}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {problem.tags.map((tag, index) => (
+                        <span key={index} className="text-xs px-2 py-1 bg-primary/20 text-primary rounded">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <Card className="hover-glow-primary">
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Button asChild className="h-auto p-6 flex-col space-y-2">
+                <Link to="/problems">
+                  <Code className="h-8 w-8" />
+                  <span className="text-base font-medium">Solve Problems</span>
+                  <span className="text-sm opacity-80">Practice coding challenges</span>
+                </Link>
+              </Button>
+              
+              <Button variant="accent" asChild className="h-auto p-6 flex-col space-y-2">
+                <Link to="/leaderboard">
+                  <Trophy className="h-8 w-8" />
+                  <span className="text-base font-medium">View Leaderboard</span>
+                  <span className="text-sm opacity-80">See top performers</span>
+                </Link>
+              </Button>
+              
+              <Button variant="secondary" asChild className="h-auto p-6 flex-col space-y-2">
+                <Link to="/profile">
+                  <Users className="h-8 w-8" />
+                  <span className="text-base font-medium">Manage Profile</span>
+                  <span className="text-sm opacity-80">Update your information</span>
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </Layout>
+  );
+}
