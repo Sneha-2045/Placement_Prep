@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Layout } from '@/components/layout/Layout';
@@ -12,6 +12,10 @@ import {
   Star,
   Target
 } from 'lucide-react';
+import { useEffect } from 'react';
+import Submissions from './Submissions';
+
+const API_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 const features = [
   {
@@ -47,7 +51,20 @@ const stats = [
   { label: 'Average Rating', value: '4.9', icon: Star }
 ];
 
-const Index = () => {
+export default function Index() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const token = params.get('token');
+    if (token) {
+      localStorage.setItem('token', token);
+      navigate('/', { replace: true });
+      return;
+    }
+  }, [location, navigate]);
+
   return (
     <Layout>
       <div className="min-h-screen">
@@ -67,7 +84,7 @@ const Index = () => {
               </div>
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="lg" asChild className="text-lg">
+                <Button size="lg" asChild>
                   <Link to="/signup">
                     Get Started Free
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -176,6 +193,5 @@ const Index = () => {
       </div>
     </Layout>
   );
-};
+}
 
-export default Index;

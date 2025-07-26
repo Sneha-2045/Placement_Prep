@@ -10,19 +10,13 @@ import {
   Menu, 
   X 
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 
-interface NavbarProps {
-  isAuthenticated?: boolean;
-  user?: {
-    firstName: string;
-    lastName: string;
-  };
-}
-
-export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
+export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const navItems = [
     { icon: Home, label: 'Home', href: '/dashboard' },
@@ -32,8 +26,12 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
   ];
 
   const handleLogout = () => {
-    // Placeholder for logout logic
     console.log('Logout clicked');
+    // Clear JWT and user info from localStorage
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    logout();
+    console.log('Logged out');
     navigate('/login');
   };
 
@@ -79,7 +77,7 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
             {isAuthenticated ? (
               <>
                 <span className="text-sm text-muted-foreground">
-                  Welcome, {user?.firstName || 'User'}!
+                  Welcome, {user?.firstname || 'User'}!
                 </span>
                 <Button
                   variant="ghost"
@@ -149,7 +147,7 @@ export function Navbar({ isAuthenticated = false, user }: NavbarProps) {
               <div className="pt-4 border-t border-border">
                 <div className="px-4 py-2">
                   <span className="text-sm text-muted-foreground">
-                    Welcome, {user?.firstName || 'User'}!
+                    Welcome, {user?.firstname || 'User'}!
                   </span>
                 </div>
                 <Button

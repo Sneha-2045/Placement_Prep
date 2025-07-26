@@ -6,6 +6,10 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
+import { useAuth } from '@/contexts/AuthContext';
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export function Login() {
   const [formData, setFormData] = useState({
@@ -14,23 +18,46 @@ export function Login() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError('');
+    setSuccess('');
     
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Login attempt:', formData);
+    // Debug: Log the login data being sent
+    console.log('Login attempt with data:', formData);
+  
+    try {
+      const response = await axios.post(`${API_BASE_URL}/login`, formData);
+  
+      console.log('Login successful:', response.data);
+      
+      // Use auth context to login
+      login(response.data.token, response.data.user);
+      
+      setSuccess('Login successful! Redirecting...');
+      
+      // Redirect after a short delay
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 1500);
+      
+    } catch (error: any) {
+      console.error('Login failed:', error.response?.data || error.message);
+      setError(error.response?.data || 'Login failed. Please check your credentials.');
+    } finally {
       setIsLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+    }
   };
 
   const handleGoogleLogin = () => {
     console.log('Google login clicked');
-    // Placeholder for Google OAuth
+    window.location.href = `${API_BASE_URL}/auth/google`;
   };
 
   return (
@@ -46,6 +73,17 @@ export function Login() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {error && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-700 text-sm">
+                {success}
+              </div>
+            )}
+            
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
@@ -109,9 +147,10 @@ export function Login() {
 
               <Button
                 type="button"
-                variant="google"
+                variant="outline"
                 className="w-full mt-4"
                 onClick={handleGoogleLogin}
+                disabled={isLoading}
               >
                 <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
                   <path

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Layout } from '@/components/layout/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,122 +22,62 @@ import {
   Award
 } from 'lucide-react';
 
-const mockUser = {
-  firstName: 'John',
-  lastName: 'Doe',
-  email: 'john.doe@example.com',
-  username: 'JohnDoe2024',
-  rank: 142,
-  points: 1250,
-  problemsSolved: 45,
-  totalSubmissions: 67,
-  accuracy: 85,
-  streak: 7,
-  maxStreak: 15,
-  joinDate: '2024-01-15',
-  lastActive: '2024-03-15',
-  badge: 'Advanced'
-};
-
-const mockSubmissions = [
-  {
-    id: 1,
-    problem: 'Two Sum',
-    difficulty: 'Easy',
-    status: 'Accepted',
-    language: 'JavaScript',
-    time: '2 hours ago',
-    runtime: '68ms',
-    memory: '44.2MB'
-  },
-  {
-    id: 2,
-    problem: 'Binary Tree Inorder Traversal',
-    difficulty: 'Medium',
-    status: 'Wrong Answer',
-    language: 'Python',
-    time: '1 day ago',
-    runtime: '-',
-    memory: '-'
-  },
-  {
-    id: 3,
-    problem: 'Merge Sort Implementation',
-    difficulty: 'Medium',
-    status: 'Accepted',
-    language: 'Java',
-    time: '2 days ago',
-    runtime: '2ms',
-    memory: '42.1MB'
-  },
-  {
-    id: 4,
-    problem: 'Valid Parentheses',
-    difficulty: 'Easy',
-    status: 'Accepted',
-    language: 'C++',
-    time: '3 days ago',
-    runtime: '0ms',
-    memory: '6.4MB'
-  },
-  {
-    id: 5,
-    problem: 'Longest Common Subsequence',
-    difficulty: 'Hard',
-    status: 'Time Limit Exceeded',
-    language: 'Python',
-    time: '5 days ago',
-    runtime: '-',
-    memory: '-'
-  }
-];
-
-const solvedProblems = [
-  {
-    id: 1,
-    title: 'Two Sum',
-    difficulty: 'Easy',
-    solvedAt: '2024-03-15',
-    attempts: 2,
-    bestRuntime: '68ms'
-  },
-  {
-    id: 3,
-    title: 'Merge Sort Implementation',
-    difficulty: 'Medium',
-    solvedAt: '2024-03-13',
-    attempts: 1,
-    bestRuntime: '2ms'
-  },
-  {
-    id: 4,
-    title: 'Valid Parentheses',
-    difficulty: 'Easy',
-    solvedAt: '2024-03-12',
-    attempts: 1,
-    bestRuntime: '0ms'
-  },
-  {
-    id: 7,
-    title: 'Palindrome Number',
-    difficulty: 'Easy',
-    solvedAt: '2024-03-10',
-    attempts: 3,
-    bestRuntime: '152ms'
-  }
-];
-
-const statsData = [
-  { label: 'Total Points', value: mockUser.points, icon: Target, color: 'text-primary' },
-  { label: 'Problems Solved', value: mockUser.problemsSolved, icon: CheckCircle, color: 'text-success' },
-  { label: 'Current Rank', value: `#${mockUser.rank}`, icon: Trophy, color: 'text-warning' },
-  { label: 'Accuracy Rate', value: `${mockUser.accuracy}%`, icon: TrendingUp, color: 'text-accent' },
-  { label: 'Current Streak', value: `${mockUser.streak} days`, icon: Star, color: 'text-orange-500' },
-  { label: 'Total Submissions', value: mockUser.totalSubmissions, icon: Code, color: 'text-purple-500' }
-];
+const API_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export function Profile() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [profile, setProfile] = useState<any>({
+    firstname: '',
+    lastname: '',
+    email: '',
+    joinedDate: '',
+    lastActive: '',
+    solvedCount: 0,
+    totalSubmissions: 0,
+    accuracyRate: 0,
+    rank: null,
+    currentStreak: 0,
+    totalPoints: 0,
+    level: '',
+    solvedProblems: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string|null>(null);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [rank, setRank] = useState<number | null>(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = localStorage.getItem('token');
+        // Fetch profile data, which should be the single source of truth.
+        const profileRes = await axios.get(`${API_URL}/profile`, {
+          headers: { Authorization: `Bearer ${token}` },
+          withCredentials: true
+        });
+        setProfile(profileRes.data);
+        // Use the rank from the profile data directly
+        setRank(profileRes.data.rank || null);
+      } catch (err: any) {
+        setError(err.message || 'Error loading profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, []);
+
+  // Stats for grid
+  const statsData = [
+    { label: 'Total Points', value: profile.totalPoints, icon: Target, color: 'text-primary' },
+    { label: 'Problems Solved', value: profile.solvedCount, icon: CheckCircle, color: 'text-success' },
+    { label: 'Current Rank', value: rank ? `#${rank}` : 'Unranked', icon: Trophy, color: 'text-warning' },
+    { label: 'Accuracy Rate', value: `${profile.accuracyRate}%`, icon: TrendingUp, color: 'text-accent' },
+    { label: 'Current Streak', value: `${profile.currentStreak} days`, icon: Star, color: 'text-orange-500' },
+    { label: 'Total Submissions', value: profile.totalSubmissions, icon: Code, color: 'text-purple-500' }
+  ];
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
@@ -175,8 +116,15 @@ export function Profile() {
     }
   };
 
+  if (loading) {
+    return <div className="max-w-7xl mx-auto p-6"><div>Loading profile...</div></div>;
+  }
+  if (error) {
+    return <div className="max-w-7xl mx-auto p-6"><div className="text-destructive">{error}</div></div>;
+  }
+
   return (
-    <Layout isAuthenticated user={mockUser}>
+    <Layout>
       <div className="max-w-7xl mx-auto p-6 space-y-6">
         {/* Profile Header */}
         <Card className="bg-gradient-card hover-glow-primary">
@@ -184,19 +132,19 @@ export function Profile() {
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               <Avatar className="h-24 w-24">
                 <AvatarFallback className="text-2xl font-bold bg-gradient-primary text-primary-foreground">
-                  {mockUser.firstName[0]}{mockUser.lastName[0]}
+                  {profile.firstname?.[0] || ''}{profile.lastname?.[0] || ''}
                 </AvatarFallback>
               </Avatar>
               
               <div className="flex-1">
                 <div className="flex flex-col md:flex-row md:items-center gap-4 mb-4">
                   <div>
-                    <h1 className="text-3xl font-bold">{mockUser.firstName} {mockUser.lastName}</h1>
-                    <p className="text-muted-foreground">@{mockUser.username}</p>
+                    <h1 className="text-3xl font-bold">{profile.firstname} {profile.lastname}</h1>
+                    <p className="text-muted-foreground">{profile.email}</p>
                   </div>
-                  <Badge className={`text-sm ${getBadgeColor(mockUser.badge)}`}>
+                  <Badge className={`text-sm ${getBadgeColor(profile.level)}`}>
                     <Award className="h-4 w-4 mr-1" />
-                    {mockUser.badge}
+                    {profile.level}
                   </Badge>
                 </div>
                 
@@ -206,21 +154,21 @@ export function Profile() {
                       <Mail className="h-4 w-4" />
                       <span>Email</span>
                     </div>
-                    <div className="font-medium">{mockUser.email}</div>
+                    <div className="font-medium">{profile.email}</div>
                   </div>
                   <div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Calendar className="h-4 w-4" />
                       <span>Joined</span>
                     </div>
-                    <div className="font-medium">{new Date(mockUser.joinDate).toLocaleDateString()}</div>
+                    <div className="font-medium">{profile.joinedDate ? new Date(profile.joinedDate).toLocaleDateString() : '-'}</div>
                   </div>
                   <div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Clock className="h-4 w-4" />
                       <span>Last Active</span>
                     </div>
-                    <div className="font-medium">{new Date(mockUser.lastActive).toLocaleDateString()}</div>
+                    <div className="font-medium">{profile.lastActive ? new Date(profile.lastActive).toLocaleDateString() : '-'}</div>
                   </div>
                   <div>
                     <Button variant="outline" size="sm">
@@ -228,6 +176,10 @@ export function Profile() {
                       Edit Profile
                     </Button>
                   </div>
+                </div>
+                <div>
+                  <span className="font-semibold">Rank:</span>{' '}
+                  {rank ? `#${rank}` : 'Unranked'}
                 </div>
               </div>
             </div>
@@ -252,10 +204,9 @@ export function Profile() {
 
         {/* Tabs Section */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="submissions">Submissions</TabsTrigger>
-            <TabsTrigger value="solved">Questions Solved</TabsTrigger>
+            <TabsTrigger value="solved">Solved Problems</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="mt-6">
@@ -298,80 +249,28 @@ export function Profile() {
             </div>
           </TabsContent>
 
-          <TabsContent value="submissions" className="mt-6">
-            <Card className="hover-glow-primary">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Code className="h-5 w-5" />
-                  Recent Submissions
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {mockSubmissions.map((submission) => (
-                    <div key={submission.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <div className={`flex items-center gap-2 ${getStatusColor(submission.status)}`}>
-                          {getStatusIcon(submission.status)}
-                          <span className="font-medium text-sm">{submission.status}</span>
-                        </div>
-                        <div>
-                          <h3 className="font-semibold">{submission.problem}</h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Badge className={getDifficultyColor(submission.difficulty)}>
-                              {submission.difficulty}
-                            </Badge>
-                            <span className="text-sm text-muted-foreground">{submission.language}</span>
-                            <span className="text-sm text-muted-foreground">{submission.time}</span>
-                          </div>
-                        </div>
-                      </div>
-                      {submission.status === 'Accepted' && (
-                        <div className="text-right text-sm">
-                          <div className="text-muted-foreground">Runtime: {submission.runtime}</div>
-                          <div className="text-muted-foreground">Memory: {submission.memory}</div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
           <TabsContent value="solved" className="mt-6">
             <Card className="hover-glow-primary">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5" />
-                  Solved Problems ({solvedProblems.length})
+                  Solved Problems
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid gap-4">
-                  {solvedProblems.map((problem) => (
-                    <div key={problem.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <CheckCircle className="h-5 w-5 text-success" />
-                        <div>
-                          <h3 className="font-semibold">{problem.title}</h3>
-                          <div className="flex items-center gap-2 mt-1">
-                            <Badge className={getDifficultyColor(problem.difficulty)}>
-                              {problem.difficulty}
-                            </Badge>
-                            <span className="text-sm text-muted-foreground">
-                              Solved on {new Date(problem.solvedAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right text-sm">
-                        <div className="text-muted-foreground">Best: {problem.bestRuntime}</div>
-                        <div className="text-muted-foreground">{problem.attempts} attempt{problem.attempts > 1 ? 's' : ''}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {profile.solvedProblems && profile.solvedProblems.length > 0 ? (
+                  <ul className="space-y-2">
+                    {profile.solvedProblems.map((problem: any, idx: number) => (
+                      <li key={problem._id || idx} className="flex flex-col md:flex-row md:items-center gap-2 p-2 border rounded-md bg-muted/10">
+                        <span className="font-semibold">{problem.title}</span>
+                        <span className={`ml-2 px-2 py-1 rounded text-xs font-semibold ${getDifficultyColor(problem.difficulty)}`}>{problem.difficulty}</span>
+                        <span className="text-xs text-muted-foreground">#{problem.problemNumber}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="text-muted-foreground">No problems solved yet.</div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

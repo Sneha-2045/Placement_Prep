@@ -6,33 +6,59 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { Layout } from '@/components/layout/Layout';
+import { useAuth } from '@/contexts/AuthContext';
+import axios from 'axios';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 export function Signup() {
   const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
+    firstname: '',
+    lastname: '',
     email: '',
     password: '',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError('');
+    setSuccess('');
     
-    // Simulate API call
-    setTimeout(() => {
-      console.log('Signup attempt:', formData);
+    // Debug: Log the form data being sent
+    console.log('Signup attempt with data:', formData);
+  
+    try {
+      const response = await axios.post(`${API_BASE_URL}/signup`, formData);
+      console.log('Signup successful:', response.data);
+      
+      // Use auth context to login
+      login(response.data.token, response.data.user);
+      
+      setSuccess('Account created successfully! Redirecting...');
+      
+      // Redirect after a short delay
+      setTimeout(() => {
+        navigate('/dashboard');
+      }, 1500);
+      
+    } catch (error: any) {
+      console.error('Signup failed:', error.response?.data || error.message);
+      setError(error.response?.data || 'Signup failed. Please try again.');
+    } finally {
       setIsLoading(false);
-      navigate('/dashboard');
-    }, 1000);
+    }
   };
 
   const handleGoogleSignup = () => {
     console.log('Google signup clicked');
-    // Placeholder for Google OAuth
+    window.location.href = `${API_BASE_URL}/auth/google`;
   };
 
   return (
@@ -48,34 +74,45 @@ export function Signup() {
             </CardDescription>
           </CardHeader>
           <CardContent>
+            {error && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-sm">
+                {error}
+              </div>
+            )}
+            {success && (
+              <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md text-green-700 text-sm">
+                {success}
+              </div>
+            )}
+            
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name</Label>
+                  <Label htmlFor="firstname">First Name</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                      id="firstName"
+                      id="firstname"
                       type="text"
                       placeholder="John"
                       className="pl-10"
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                      value={formData.firstname}
+                      onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
                       required
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name</Label>
+                  <Label htmlFor="lastname">Last Name</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
-                      id="lastName"
+                      id="lastname"
                       type="text"
                       placeholder="Doe"
                       className="pl-10"
-                      value={formData.lastName}
-                      onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                      value={formData.lastname}
+                      onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
                       required
                     />
                   </div>
@@ -110,6 +147,7 @@ export function Signup() {
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     required
+                    minLength={6}
                   />
                   <Button
                     type="button"
@@ -144,9 +182,10 @@ export function Signup() {
 
               <Button
                 type="button"
-                variant="google"
+                variant="outline"
                 className="w-full mt-4"
                 onClick={handleGoogleSignup}
+                disabled={isLoading}
               >
                 <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
                   <path
