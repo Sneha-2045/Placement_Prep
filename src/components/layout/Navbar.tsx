@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { 
+  Brain,
   Code, 
   Home, 
   Trophy, 
   User, 
   LogOut, 
   Menu, 
-  X 
+  X, 
+  ClipboardList
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -21,6 +23,8 @@ export function Navbar() {
   const navItems = [
     { icon: Home, label: 'Home', href: '/dashboard' },
     { icon: Code, label: 'Problems', href: '/problems' },
+    { icon: Brain, label: 'Aptitude', href: '/aptitude' },
+    { icon: ClipboardList, label: 'Interview', href: '/interview' },
     { icon: Trophy, label: 'Leaderboard', href: '/leaderboard' },
     { icon: User, label: 'Profile', href: '/profile' },
   ];

@@ -14,6 +14,8 @@ import { Leaderboard } from "./pages/Leaderboard";
 import { Profile } from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import Submissions from "./pages/Submissions";
+import { Aptitude } from "./pages/Aptitude";
+import { Interview } from "./pages/Interview";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +33,8 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/problems" element={<Problems />} />
             <Route path="/problems/:id" element={<ProblemDetail />} />
+            <Route path="/aptitude" element={<Aptitude />} />
+            <Route path="/interview" element={<Interview />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/submissions" element={<Submissions />} />
